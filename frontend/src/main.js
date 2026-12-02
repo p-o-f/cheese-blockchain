@@ -5,63 +5,91 @@ import CheeseProvenance from "./CheeseProvenance.json" // IMPORTANT: This json f
 // The following code is a simple HTML frontend that displays buttons
 // inputs, and ui elements to interact with our cheese blockchain
 document.querySelector('#app').innerHTML = `
-<div>
-  <p id="wheelCountOutput">Hello World!</p>
-  <button id="wheelCountButton">Get Wheel Count</button>
+<div class="background">
+  <div class="container">
+    <div class="reads">
+      <h2>Read Data</h2>
+      <p id="wheelCountOutput"></p>
+      <button id="wheelCountButton">Get Wheel Count</button>
 
-  <br> <br> <!-- patapim -->
+      <br> <br> <!-- patapim -->
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="wheelId" type="number" value="1">
-  <p id="wheelOutput">Hello World!</p>
-  <button id="wheelButton">Get Wheel</button>
+      <label>Wheel ID: <input id="wheelId" type="number" value="1"></label>
+      <p id="wheelOutput"></p>
+      <button id="wheelButton">Get Wheel</button>
 
-  <br> <br> <!-- patapim -->
+      <br> <br> <!-- patapim -->
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="historyId" type="number" value="1">
-  <p id="historyOutput">Hello World!</p>
-  <button id="historyButton">Get History</button>
+      <label>History ID: <input id="historyId" type="number" value="1"></label>
+      <p id="historyOutput"></p>
+      <button id="historyButton">Get History</button>
+    </div>
 
-  <br> <br> <!-- patapim -->
+    <div class="vert-line"></div>
 
-  <select id="role">
-    <option>PRODUCER</option>
-    <option>AGING</option>
-    <option>INSPECTOR</option>
-    <option>DISTRIBUTOR</option>
-    <option>RETAILER</option>
-  </select>
-  <input id="account" type="text" placeholder="Account address">
-  <button id="grantRoleButton">Grant Role</button>
+    <div class="writes">
+    <h2>Write Data</h2>
+    <h3>Grant Role</h3>
+      <select id="role">
+        <option>PRODUCER</option>
+        <option>AGING</option>
+        <option>INSPECTOR</option>
+        <option>DISTRIBUTOR</option>
+        <option>RETAILER</option>
+      </select>
+      <input id="account" type="text" placeholder="Account address">
+      <button id="grantRoleButton">Grant Role</button>
 
-  <br> <br> <!-- patapim -->
+      <br> <br> <!-- patapim -->
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="origin" type="text" placeholder="Origin data">
-  <button id="registerCheeseButton">Register Cheese</button>
+      <h3>Register Cheese</h3>
+      <input id="origin" type="text" placeholder="Origin data">
+      <button id="registerCheeseButton">Register Cheese</button>
 
-  <br> <br>
+      <br> <br>
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="statusId" type="number" value="1">
-  <button id="updateStatusButton">Set Status Inspected</button>
+      <h3>Update Status</h3>
+      <label>Status ID: <input id="statusId" type="number" value="1"></label>
+      <button id="updateStatusButton">Set Status Inspected</button>
 
-  <br> <br>
+      <br> <br>
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="inspectionId" type="number" value="1">
-  <input id="certificateHash" type="text" placeholder="Certificate hash">
-  <label><input id="approved" type="checkbox"> Approved</label>
-  <button id="recordInspectionButton">Record Inspection</button>
+      <h3>Record Inspection</h3>
+      <label>Inspection ID: <input id="inspectionId" type="number" value="1"></label>
+      <input id="certificateHash" type="text" placeholder="Certificate hash">
+      <label><input id="approved" type="checkbox"> Approved</label>
+      <button id="recordInspectionButton">Record Inspection</button>
 
-  <br> <br>
+      <br> <br>
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="transferId" type="number" value="1">
-  <input id="transferTo" type="text" placeholder="Address">
-  <button id="transferCustodyButton">Transfer Custody</button>
+      <h3>Transfer Custody</h3>
+      <label>Transfer ID: <input id="transferId" type="number" value="1"></label>
+      <input id="transferTo" type="text" placeholder="Address">
+      <button id="transferCustodyButton">Transfer Custody</button>
 
-  <br> <br>
+      <br> <br>
+      <div class="horiz-line"></div>
+      <br> <br> <!-- patapim -->
 
-  <input id="sensorId" type="number" value="1">
-  <input id="readingsHash" type="text" placeholder="Sensor readings">
-  <label><input id="outOfRange" type="checkbox"> Out of range</label>
-  <button id="submitSensorReadingButton">Submit Sensor Reading</button>
+      <h3>Submit Sensor Reading</h3>
+      <label>Sensor ID: <input id="sensorId" type="number" value="1"></label>
+      <input id="readingsHash" type="text" placeholder="Sensor readings">
+      <label><input id="outOfRange" type="checkbox"> Out of range</label>
+      <button id="submitSensorReadingButton">Submit Sensor Reading</button>
+    </div>
+  </div>
 </div>
 `
 
@@ -191,5 +219,28 @@ async function submitSensorReading() {
 const submitSensorReadingButton = document.getElementById("submitSensorReadingButton");
 submitSensorReadingButton.addEventListener("click", submitSensorReading);
 
+// This function is simply for styling and adds cheese holes to the background
 
+let circles = [
+  {"left": "10%", "top": "20%", "size": "75px"},
+  {"left": "50%", "top": "50%", "size": "100px"},
+  {"left": "80%", "top": "30%", "size": "85px"},
+  {"left": "20%", "top": "70%", "size": "67px"},
+  {"left": "70%", "top": "80%", "size": "40px"},
+  {"left": "30%", "top": "40%", "size": "50px"},
+  {"left": "90%", "top": "60%", "size": "70px"},
+];
+
+for (const circ of circles) {
+  const circle = document.createElement("div");
+  circle.className = "circle";
+  const element = document.body;
+  circle.style.left = circ.left;
+  circle.style.top = circ.top;
+  const size = circ.size;
+  circle.style.width = size;
+  circle.style.height = size;
+
+  element.appendChild(circle);
+}
 
