@@ -1,14 +1,71 @@
 import './style.css'
 import { ethers } from "ethers"
+import CheeseProvenance from "./CheeseProvenance.json" // IMPORTANT: This json file must be reuploaded if there are any changes to Cheese.sol, unless you can find a way to automate this.
 
+// The following code is a simple HTML frontend that displays buttons
+// inputs, and ui elements to interact with our cheese blockchain
 document.querySelector('#app').innerHTML = `
 <div>
-  <p id="output">Hello World!</p>
-  <button id="button">Get Info</button>
+  <p id="wheelCountOutput">Hello World!</p>
+  <button id="wheelCountButton">Get Wheel Count</button>
+
+  <br> <br> <!-- patapim -->
+
+  <input id="wheelId" type="number" value="1">
+  <p id="wheelOutput">Hello World!</p>
+  <button id="wheelButton">Get Wheel</button>
+
+  <br> <br> <!-- patapim -->
+
+  <input id="historyId" type="number" value="1">
+  <p id="historyOutput">Hello World!</p>
+  <button id="historyButton">Get History</button>
+
+  <br> <br> <!-- patapim -->
+
+  <select id="role">
+    <option>PRODUCER</option>
+    <option>AGING</option>
+    <option>INSPECTOR</option>
+    <option>DISTRIBUTOR</option>
+    <option>RETAILER</option>
+  </select>
+  <input id="account" type="text" placeholder="Account address">
+  <button id="grantRoleButton">Grant Role</button>
+
+  <br> <br> <!-- patapim -->
+
+  <input id="origin" type="text" placeholder="Origin data">
+  <button id="registerCheeseButton">Register Cheese</button>
+
+  <br> <br>
+
+  <input id="statusId" type="number" value="1">
+  <button id="updateStatusButton">Set Status Inspected</button>
+
+  <br> <br>
+
+  <input id="inspectionId" type="number" value="1">
+  <input id="certificateHash" type="text" placeholder="Certificate hash">
+  <label><input id="approved" type="checkbox"> Approved</label>
+  <button id="recordInspectionButton">Record Inspection</button>
+
+  <br> <br>
+
+  <input id="transferId" type="number" value="1">
+  <input id="transferTo" type="text" placeholder="Address">
+  <button id="transferCustodyButton">Transfer Custody</button>
+
+  <br> <br>
+
+  <input id="sensorId" type="number" value="1">
+  <input id="readingsHash" type="text" placeholder="Sensor readings">
+  <label><input id="outOfRange" type="checkbox"> Out of range</label>
+  <button id="submitSensorReadingButton">Submit Sensor Reading</button>
 </div>
 `
 
-async function getInfo() {
+async function connection() {
   let signer = null;
   let provider;
   provider = new ethers.BrowserProvider(window.ethereum);
@@ -17,14 +74,122 @@ async function getInfo() {
   let abi;
   let contract;
 
-  abi = [
-    "function wheelCount() view returns (uint256)"
-  ]
+  abi = CheeseProvenance.abi;
   // TODO: this is a temporary address to run locally. Eeman: once you deploy to sepolia you will need to change this
-  contract = new ethers.Contract("0x5FbDB2315678afecb367f032d93F642f64180aa3", abi, provider)
-  
-  document.getElementById("output").textContent = await contract.wheelCount();
+  contract = new ethers.Contract("0x5FbDB2315678afecb367f032d93F642f64180aa3", abi, signer)
+
+  return contract;
 }
 
-const button = document.getElementById("button");
-button.addEventListener("click", getInfo);
+// GET - The following functions read data from our cheese blockchain. We read
+// values that are already part of the blockchain and dont do additional processing.
+
+// statuses that are listed as an enum in Cheese.sol
+const statuses = ["Produced", "Aging", "Inspected", "Shipped", "Delivered"]
+
+// wheelCount() -------------------------------------
+async function viewWheelCount() {
+  const contract = await connection();
+  document.getElementById("wheelCountOutput").textContent = await contract.wheelCount();
+}
+const wheelCountButton = document.getElementById("wheelCountButton");
+wheelCountButton.addEventListener("click", viewWheelCount);
+
+// getWheel() -----------------------------------
+async function viewWheel() {
+  const contract = await connection();
+  const wheelId = document.getElementById("wheelId").value;
+  const wheel = await contract.getWheel(wheelId);
+  const text = "<b>Holder:</b> " + wheel.holder + "<br>" +
+                "<b>Status:</b> " + statuses[wheel.status] + "<br>" +
+                "<b>Created:</b> " + new Date(Number(wheel.createdAt) * 1000).toLocaleString() + "<br>" +
+                "<b>Updated:</b> " + new Date(Number(wheel.updatedAt) * 1000).toLocaleString() + "<br>" +
+                "<b>Origin Hash:</b> " + wheel.originDataHash + "<br>" +
+                "<b>Inspection Hash:</b> " + wheel.inspectionHash + "<br>" +
+                "<b>Approved:</b> " + wheel.approved + "<br>";
+  document.getElementById("wheelOutput").innerHTML = text;
+}
+const wheelButton = document.getElementById("wheelButton");
+wheelButton.addEventListener("click", viewWheel);
+
+// getHistory() ---------------------------------
+async function viewHistory() {
+  const contract = await connection();
+  const historyId = document.getElementById("historyId").value;
+  const history = await contract.getHistory(historyId);
+  let text = "History of: " + historyId + "<br>";
+  for (const record of history) {
+    text += record.actor + " - " + statuses[record.status] + " - " + record.action + " - " + new Date(Number(record.timestamp) * 1000).toLocaleString() + "<br>";
+  }
+  document.getElementById("historyOutput").innerHTML = text;
+}
+const historyButton = document.getElementById("historyButton");
+historyButton.addEventListener("click", viewHistory);
+
+// POST - The following functions map directly to thr functions in Cheese.sol that
+// write data to our blockchain. These functions simply call the function on the
+// contract and we pass in values from standard HTML inputs.
+
+//grantRole() ---------------------------------------
+async function grantRole() {
+  const contract = await connection();
+  const role = document.getElementById("role").value;
+  const account = document.getElementById("account").value;
+  await contract.grantRole(ethers.id(role + "_ROLE"), account);
+}
+const grantRoleButton = document.getElementById("grantRoleButton");
+grantRoleButton.addEventListener("click", grantRole);
+
+// registerCheese() ------------------------------------
+async function registerCheese() {
+  const contract = await connection();
+  const origin = document.getElementById("origin").value;
+  await contract.registerCheese(ethers.id(origin));
+}
+const registerCheeseButton = document.getElementById("registerCheeseButton");
+registerCheeseButton.addEventListener("click", registerCheese);
+
+// updateStatus() ------------------------------------------
+async function updateStatus() {
+  const contract = await connection();
+  const statusId = document.getElementById("statusId").value;
+  await contract.updateStatus(statusId, 2);
+}
+const updateStatusButton = document.getElementById("updateStatusButton");
+updateStatusButton.addEventListener("click", updateStatus);
+
+// recordInspection() ------------------------------------
+async function recordInspection() {
+  const contract = await connection();
+  const inspectionId = document.getElementById("inspectionId").value;
+  const certificateHash = document.getElementById("certificateHash").value;
+  const approved = document.getElementById("approved").checked;
+  await contract.recordInspection(inspectionId, ethers.id(certificateHash), approved);
+}
+const recordInspectionButton = document.getElementById("recordInspectionButton");
+recordInspectionButton.addEventListener("click", recordInspection);
+
+
+// transferCustody() --------------------------------
+async function transferCustody() {
+  const contract = await connection();
+  const transferId = document.getElementById("transferId").value;
+  const transferTo = document.getElementById("transferTo").value;
+  await contract.transferCustody(transferId, transferTo);
+}
+const transferCustodyButton = document.getElementById("transferCustodyButton");
+transferCustodyButton.addEventListener("click", transferCustody);
+
+// submitSensorReading() ----------------------------------------
+async function submitSensorReading() {
+  const contract = await connection();
+  const sensorId = document.getElementById("sensorId").value;
+  const readingsHash = document.getElementById("readingsHash").value;
+  const outOfRange = document.getElementById("outOfRange").checked;
+  await contract.submitSensorReading(sensorId, ethers.id(readingsHash), outOfRange);
+}
+const submitSensorReadingButton = document.getElementById("submitSensorReadingButton");
+submitSensorReadingButton.addEventListener("click", submitSensorReading);
+
+
+
