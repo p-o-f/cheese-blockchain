@@ -1,0 +1,55 @@
+/* This file contains the styles for the frontend. There is no backend logic here. */
+
+html, body {
+  background-color: yellow;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.circle {
+  background-color: rgb(207, 207, 3);
+  background: linear-gradient(135deg, #a89100, #fbf387);
+  border-radius: 50%;
+  position: absolute;
+  z-index: -1;
+}
+
+.background {
+  background-color: rgb(142, 139, 139, 0.5);
+  width: fit-content;
+  margin: auto;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  margin: 30px;
+}
+
+.reads, .writes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin: 30px;
+}
+
+.vert-line {
+  width: 1px;
+  align-self: stretch;
+  background-color: black;
+  margin: 30px 10px;
+}
+.horiz-line {
+  height: 1px;
+  align-self: stretch;
+  background-color: black;
+  margin: 0 30px;
+}
