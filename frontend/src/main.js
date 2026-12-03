@@ -24,7 +24,7 @@ document.querySelector('#app').innerHTML = `
       <div class="horiz-line"></div>
       <br> <br> <!-- patapim -->
 
-      <label>History ID: <input id="historyId" type="number" value="1"></label>
+      <label>Wheel ID: <input id="historyId" type="number" value="1"></label>
       <p id="historyOutput"></p>
       <button id="historyButton">Get History</button>
     </div>
@@ -57,7 +57,7 @@ document.querySelector('#app').innerHTML = `
       <br> <br> <!-- patapim -->
 
       <h3>Update Status</h3>
-      <label>Status ID: <input id="statusId" type="number" value="1"></label>
+      <label>Wheel ID: <input id="statusId" type="number" value="1"></label>
       <button id="updateStatusButton">Set Status Inspected</button>
 
       <br> <br>
@@ -65,7 +65,7 @@ document.querySelector('#app').innerHTML = `
       <br> <br> <!-- patapim -->
 
       <h3>Record Inspection</h3>
-      <label>Inspection ID: <input id="inspectionId" type="number" value="1"></label>
+      <label>Wheel ID: <input id="inspectionId" type="number" value="1"></label>
       <input id="certificateHash" type="text" placeholder="Certificate hash">
       <label><input id="approved" type="checkbox"> Approved</label>
       <button id="recordInspectionButton">Record Inspection</button>
@@ -75,7 +75,7 @@ document.querySelector('#app').innerHTML = `
       <br> <br> <!-- patapim -->
 
       <h3>Transfer Custody</h3>
-      <label>Transfer ID: <input id="transferId" type="number" value="1"></label>
+      <label>Wheel ID: <input id="transferId" type="number" value="1"></label>
       <input id="transferTo" type="text" placeholder="Address">
       <button id="transferCustodyButton">Transfer Custody</button>
 
@@ -84,7 +84,7 @@ document.querySelector('#app').innerHTML = `
       <br> <br> <!-- patapim -->
 
       <h3>Submit Sensor Reading</h3>
-      <label>Sensor ID: <input id="sensorId" type="number" value="1"></label>
+      <label>Wheel ID: <input id="sensorId" type="number" value="1"></label>
       <input id="readingsHash" type="text" placeholder="Sensor readings">
       <label><input id="outOfRange" type="checkbox"> Out of range</label>
       <button id="submitSensorReadingButton">Submit Sensor Reading</button>
