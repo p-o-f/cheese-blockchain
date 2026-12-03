@@ -103,8 +103,8 @@ async function connection() {
   let contract;
 
   abi = CheeseProvenance.abi;
-  // TODO: this is a temporary address to run locally. Eeman: once you deploy to sepolia you will need to change this
-  contract = new ethers.Contract("0x5FbDB2315678afecb367f032d93F642f64180aa3", abi, signer)
+  // Sepolia address
+  contract = new ethers.Contract("0xBaB921Ae8DAe98eB16513064648FA1D0D6C6D3bF", abi, signer)
 
   return contract;
 }
