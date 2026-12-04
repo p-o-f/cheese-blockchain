@@ -37,6 +37,24 @@ Configure the MetaMask browser extension to access your wallet.
 
 Note on ABI: Our ABI values are obtained directly from `CheeseProvenance.json`. In order to make sure this is up to date, copy the updated version of this file when the blockchain contract is modified.
 
+## Sensor Simulation
+A script simulates aging room readings and records them on the contract. Raw readings stay off-chain in a local log file, and only a hash of each batch plus an out-of-range flag go on-chain through `submitSensorReading`. YYou can run all commands from the repo root.
+
+Local demo (no wallet or network needed): `npx hardhat run scripts/sensor/local-demo.js`
+
+This deploys the contract to a temporary test network, moves one wheel to the aging facility, submits three batches of readings (batch 2 has a simulated cooling failure), and checks the saved readings against the hashes stored on-chain.
+
+Sepolia run, against the deployed contract listed above: `npx hardhat run scripts/sensor/sensor-sim.js --network sepolia`
+
+Set these environment variables first:
+- `SEPOLIA_RPC_URL`: RPC URL for Sepolia
+- `CHEESE_ADDRESS`: address of the deployed contract
+- `WHEEL_ID`: a wheel that is held by the aging facility with status Aging
+- `AGING_PRIVATE_KEY`: private key of an aging facility test wallet (never a wallet with real funds, and never commit it)
+
+The aging wallet needs the aging role (granted by the contract admin) and some Sepolia ETH for gas. Optional settings: `BATCHES`, `READINGS_PER_BATCH`, `BAD_BATCH`, `DELAY_MS`. Raw readings are saved to `readings/sepolia-wheel-<id>-readings.json`, including each batch's transaction hash.
+
+The temperature and humidity limits are set at the top of `scripts/sensor/readings.js`.
 ## Off-Chain IPFS Storage
 
 Cheese wheel records, such as inspection reports, can be pinned to a local Kubo IPFS node. The storage module returns an IPFS CID and a SHA-256 digest formatted as a Solidity `bytes32`. Given the digest alone, the module can reconstruct the CID, retrieve the original record, and verify that the downloaded bytes match the digest. Each record is stored as a single raw IPFS block and must be at most 2 MiB.
@@ -61,7 +79,7 @@ Run npx hardhat keystore set SEPOLIA_RPC_URL
 
 Run npx hardhat keystore set SEPOLIA_PRIVATE_KEY
 
-Run npx hardhat ignition deploy ignition/modules/CheeseProvenance.ts --network sepolia
+Run npx hardhat ignition deploy ignition/modules/CheeseProvenance.ts --network sepoli
 
 ## Current Files
 - `contracts/Cheese.sol`: the CheeseProvenance smart contract (roles, registration, custody transfers, inspections, sensor readings, history)
@@ -75,5 +93,9 @@ Run npx hardhat ignition deploy ignition/modules/CheeseProvenance.ts --network s
 - `frontend/src/CheeseProvenance.json`: contract ABI used by the frontend
 - `cheese-offchain/cheese-ipfs.mjs` — pins wheel records to IPFS, reconstructs CIDs from digests, and verifies downloaded records.
 - `cheese-offchain/cheese.ipfs.tests.mjs` — tests the inspection record round trip and truncated digest validation.
+- `scripts/sensor/readings.js`: generates simulated temperature and humidity readings and hashes them
+- `scripts/sensor/simulate.js`: sends batches of readings to the contract
+- `scripts/sensor/local-demo.js`: runs the simulation on a temporary local network
+- `scripts/sensor/sensor-sim.js`: runs the simulation against the deployed contract on Sepolia
 
 The contract and frontend are implemented. Tests, Sepolia deployment, IPFS storage, and the sensor simulation are in progress.
